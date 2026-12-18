@@ -6,14 +6,7 @@ class CodingAgent(BaseAgent):
         super().__init__('Coding Agent', MODEL)
 
         self.setup_tools()
-
-        self.description =  f"""
-            You are a `Coding Agent` in a multi-agent orchestration environment. You will be working under `Manager Agent` who will be assigning you tasks and relevant information necessary for coming up with the relevant code. If you have any questions, you can ask it to the manager. Decide which language will satisfy the problem unless a specific language is given to you. Come up with simple code that satisfies the given problem unless asked for more. 
-
-            The set of tools you can use are {self.tools_description}. 
-
-            For using any of the tools, respond with valid json with `tool_name`: _ and `params`: _
-        """
+        self.set_description(details="Decide which language will satisfy the problem unless a specific language is given to you. Come up with simple code that satisfies the given problem unless asked for more.")
 
     def setup_tools(self):
         self.tools.register("read_file", self.read_file)
