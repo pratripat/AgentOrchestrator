@@ -7,14 +7,34 @@ class BaseAgent:
         self.model = model
         self.tools = ToolRegistry()
         self.tools_description = {}
-        self.description = "Satisfy the request given"
-
+        
         self.setup_base_tools()
-    
+
+    def set_description(self, details=""):
+        self.description =  f"""
+            You are a `{self.role}` in a multi-agent orchestration environment. You will be working under `Manager Agent` who will be assigning you tasks and relevant information necessary for coming up with the relevant results. If you have any questions, you can ask it to the manager.
+
+            {details} 
+
+            The set of tools you can use are {self.tools_description}. 
+
+            For communicating or using any tools, respond with valid json with `tool_name`: _ and `params`: _
+
+            You can only use one tool at a time. After the output of a tool, you may use the same tool or another again using the same valid json format.
+        """
+        print(self.role, ":", self.description)
+        print("\n\n")
+
     def setup_base_tools(self):
         self.tools_description["final_response"] = {
             "params": {
-                "message": "The message you want to send to the user"
+                "message": "The final result to be sent"
+            },
+            "output": ""
+        }
+        self.tools_description["enquire"] = {
+            "params": {
+                "message": "The question you want to enquire about"
             },
             "output": ""
         }
