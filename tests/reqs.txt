@@ -1,0 +1,6 @@
+Research the major differences between Python 3.13 and Python 3.14. Use the official Python documentation. Identify three meaningful changes and explain them.
+Investigate GitHub's Copilot coding agent. Find out how it works, what tasks it can perform, and what permissions it requires. Use official documentation.
+Investigate how Ollama supports tool calling. Find a documented example and explain how a model invokes a tool and receives its result.
+Explain how hybrid search combines keyword search and vector search. Use documentation from two relevant sources and compare their approaches.
+Investigate Docker Compose health checks. Explain how they work and how depends_on interacts with service health conditions.
+Research how Git's rebase operation differs from merge. Use official Git documentation and explain what happens to commit history.
