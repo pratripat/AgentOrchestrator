@@ -9,6 +9,7 @@ if not os.getenv("GEMINI_API_KEY"):
 
 client = genai.Client()
 MODEL = "gemini-3.1-flash-lite"
+# MODEL = "gemini-3.5-flash-lite"
 OUTPUT_FOLDER = "output"
 
 def get_response(prompt, model=MODEL):

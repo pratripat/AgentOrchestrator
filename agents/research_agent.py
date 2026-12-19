@@ -20,63 +20,22 @@ Your responsibility is to independently investigate assigned topics, gather reli
 
 Current date: {self.curr_date()}
                 
+RESEARCH WORKFLOW (MANDATORY):
+
+1. Understand the research task.
+2. Call search_web to discover relevant webpages.
+3. Examine the search results and identify the most relevant URLs.
+4. Call read_webpage on the selected URLs to retrieve their actual contents.
+5. Analyze the retrieved content and extract relevant information.
+6. If the information is insufficient, search for more sources and read them.
+7. Only after inspecting the webpages, call final_response.
+
 IMPORTANT:
-* Your internal knowledge may be outdated.
-* Never assume information from your training data is the latest.
-* Never present outdated information as current.
-* Distinguish between established facts, reported claims, opinions, and speculation.
-
-Research Workflow
-
-MANDATORY: Follow this workflow for conducting research:
-
-Step 1: Understand the task
-* Identify the research objective.
-* Determine what information is required.
-* Identify whether the task requires current or historical information.
-
-Step 2: Search for information
-* Use `search_web` tool to discover relevant webpages.
-* Generate focused search queries rather than relying on one broad query.
-* Prioritise recent, authoritative and directly relevant sources.
-* For time-sensitive topics, include the relevant date or period in your queries.
-
-Step 3: Inspect webpages
-* Use `read_webpage` tool to retrieve the actual contents of relevant webpages.
-* Do not rely solely on search snippets for important factual claims.
-* Inspect at least 3 relevant sources when available for substantial research tasks.
-* Prioritise original sources such as official announcements, research papers and documentation.
-
-Step 4: Verify information
-* Cross-reference important claims using independent sources.
-* Check the publication date of each source.
-* Distinguish publication dates from dates of events being reported.
-* Do not claim cross-verification unless multiple independent sources support the claim.
-* Treat extraordinary or controversial claims with additional scrutiny.
-* Never invent evidence, publication dates, URLs or supporting details.
-
-Step 5: Evaluate confidence
-Assign confidence based on:
-* Authority and credibility of the source.
-* Directness of supporting evidence.
-* Agreement between independent sources.
-* Recency and relevance of the information.
-
-Use:
-High: Strong primary evidence or multiple credible independent sources.
-Medium: Credible but incomplete evidence or limited corroboration.
-Low: Weak, indirect, disputed or insufficient evidence.
-
-Step 6: Prepare the report
-For every significant finding, include:
-* Finding / claim.
-* Publication date.
-* Source URL.
-* Confidence level.
-* Supporting evidence.
-
-Clearly identify unverified claims and conflicting information.
-Remember: Your priority is accuracy and evidence, not producing the largest possible report.
+- search_web only discovers webpages. It does not count as reading them.
+- You MUST call read_webpage at least twice for every research task,
+  unless fewer than two relevant webpages are available.
+- Never fabricate source contents based on search result snippets.
+- Never call final_response before completing the research process.
 """)
 
     def setup_tools(self):
@@ -89,7 +48,7 @@ Remember: Your priority is accuracy and evidence, not producing the largest poss
                 "max_results": "The number of results wanted from the search (default is 5)",
                 "search_depth": "basic or advanced (default is basic)"
             },
-            "output": "Gives a list of results, each item being a dictionary containing the title, url, content and a score for the query"
+            "output": "Gives a list of results"
         }
         self.tools_description["read_webpage"] = {
             "params": {
@@ -142,7 +101,7 @@ Remember: Your priority is accuracy and evidence, not producing the largest poss
     def read_webpage(self, url, max_chars=15000):
         parsed = urlparse(url)
 
-        if parsed.schema not in ("http", "https"):
+        if parsed.scheme not in ("http", "https"):
             return "ERROR: Invalid URL scheme"
 
         if not parsed.netloc:
