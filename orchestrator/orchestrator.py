@@ -1,5 +1,4 @@
 import json
-import os
 from agents.coding_agent import CodingAgent
 from agents.research_agent import ResearchAgent
 
@@ -15,9 +14,9 @@ class AgentOrchestrator:
         print(self.history[-1])
 
     def save_toolcall(self, usr_req, tool_name, role, params):
-        if not os.path.exists("toolcall.json"):
-            with open("toolcall.json", "w") as f:
-                json.dump({}, f)
+        # Refreshing the toolcall.json
+        with open("toolcall.json", "w") as f:
+            json.dump({}, f)
 
         with open("toolcall.json", "r+") as f:
             try: 
