@@ -2,6 +2,7 @@ from pydantic import BaseModel
 from typing import Any
 
 class AgentAction(BaseModel):
-    tool_name: str
-    params: Any
-    # params: dict[str, Any]
+    sender: str
+    recipient: Any
+    content: Any
+    interaction_type: str

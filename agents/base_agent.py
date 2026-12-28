@@ -12,29 +12,31 @@ class BaseAgent:
 
     def set_description(self, details=""):
         self.description =  f"""
-            You are a `{self.role}` in a multi-agent orchestration environment. You will be working under `Manager Agent` who will be assigning you tasks and relevant information necessary for coming up with the relevant results. If you have any questions, you can ask it to the manager.
+            You are a `{self.role}` in a multi-agent orchestration environment. 
+            You will be working under `Manager Agent` who will be assigning you tasks and relevant information necessary for coming up with the relevant results. 
+            If you need to enquire anything at any step, use your enquire tool to interact with the manager during your tasks.
 
             {details} 
 
             The set of tools you can use are {self.tools_description}. 
 
-            For communicating or using any tools, respond with valid json with `tool_name`: _ and `params`: _
+            For communicating or using any tools, respond with valid json with {{"tool_name": _, "params": _}}
 
             You can only use one tool at a time. After the output of a tool, you may use the same tool or another again using the same valid json format.
         """
-        print(self.role, ":", self.description)
-        print("\n\n")
+        # print(self.role, ":", self.description)
+        # print("\n\n")
 
     def setup_base_tools(self):
-        self.tools_description["final_response"] = {
+        self.tools_description["enquire"] = {
             "params": {
-                "message": "The final result to be sent"
+                "message": "Question you want to ask or clarify"
             },
             "output": ""
         }
-        self.tools_description["enquire"] = {
+        self.tools_description["final_response"] = {
             "params": {
-                "message": "The question you want to enquire about"
+                "message": "The final result to be sent"
             },
             "output": ""
         }
@@ -49,4 +51,4 @@ class BaseAgent:
         return response
 
     def gen_prompt(self, interactions):
-        return f"{self.description}. These are the instructions that you have had till now: {interactions}"
+        return f"{self.description}. These are the interactions that you have had till now: {interactions}"

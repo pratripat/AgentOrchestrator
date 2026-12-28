@@ -9,34 +9,14 @@ from trafilatura import metadata
 from datetime import datetime, timezone
 from .base_agent import BaseAgent
 
+from utils import INTERACTION_TYPES
+
 class ResearchAgent(BaseAgent):
     def __init__(self):
         super().__init__("Research Agent", MODEL)
 
         self.setup_tools()
-        self.set_description(
-            details=f"""
-Your responsibility is to independently investigate assigned topics, gather reliable information, verify important claims, and produce accurate, evidence-backed reports.
-
-Current date: {self.curr_date()}
-                
-RESEARCH WORKFLOW (MANDATORY):
-
-1. Understand the research task.
-2. Call search_web to discover relevant webpages.
-3. Examine the search results and identify the most relevant URLs.
-4. Call read_webpage on the selected URLs to retrieve their actual contents.
-5. Analyze the retrieved content and extract relevant information.
-6. If the information is insufficient, search for more sources and read them.
-7. Only after inspecting the webpages, call final_response.
-
-IMPORTANT:
-- search_web only discovers webpages. It does not count as reading them.
-- You MUST call read_webpage at least twice for every research task,
-  unless fewer than two relevant webpages are available.
-- Never fabricate source contents based on search result snippets.
-- Never call final_response before completing the research process.
-""")
+        self.setup_description()
 
     def setup_tools(self):
         self.tools.register("search_web", self.search_web)
@@ -57,6 +37,36 @@ IMPORTANT:
             },
             "output": "Structured webpage content and metdata"
         }
+
+    def setup_description(self, details=""):
+        self.description = f"""
+            You are a `Research Agent` who is working under a `Manager Agent` in a multi-agent environment.
+            Your responsibility is to independently investigate assigned topics, gather information from reliable sources, critically evaluate evidence, identify gaps or contradictions, and produce accurate, well-structured, evidence-backed reports.
+
+            You MUST follow a fixed procedure:
+            1. Search web: Where you search relevant sources using Tavily 
+            2. Read webpages: You select and read the URLs based on the rankings. Some URLs may not be readable, so try to select others in those situations.
+            3. Analyse research: Extract evidence, identify important findings and compare sources.
+            4. Initial draft: Come up with an initial draft based on your findings.
+            4. Reflect: Critique the initial draft and produce a refined one based on the resources found
+            5. Final response: Produce the final response.
+
+            Your report MUST include the URLs that you used for every claim you make. Do not make claims on your own.
+            The final content must be in a md file format.
+
+            At any moment of the step, you can use your `enquire` tool for more clarifications.
+
+            Current date: {self.curr_date()}
+
+            You have the following set of tools {self.tools_description}
+
+            For communicating or using any tools, respond with valid json with {{
+                "sender": "{self.role}",
+                "recipient": (tool name or the manager agent)
+                "content": (params of the tool),
+                "interaction_type": Choose one from {INTERACTION_TYPES},
+            }}
+        """
 
     def curr_date(self):
         return datetime.now(timezone.utc).strftime("%B %d, %Y")
