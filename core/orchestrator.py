@@ -1,17 +1,27 @@
 import json
 from agents.coding_agent import CodingAgent
 from agents.research_agent import ResearchAgent
+from agents.manager_agent import ManagerAgent
 
 from .interaction_manager import InteractionManager
 
-from utils import ENQUIRY, FINAL_RESPONSE, TOOL_CALL, USR_REQ, TOOL_RESPONSE
+from utils import ENQUIRY, FINAL_RESPONSE, TOOL_CALL, USR_REQ, TOOL_RESPONSE, AGENT_CALL
 
 class AgentOrchestrator:
     def __init__(self):
         self.ca = CodingAgent()
         self.ra = ResearchAgent()
+        self.ma = ManagerAgent()
+
+        self.models = {
+            "Manager Agent": self.ma,
+            "Research Agent": self.ra,
+            "Coding Agent": self.ca
+        }
+        
         self.interaction_manager = InteractionManager()
-        self.history = []
+        
+        self.curr_model = self.ma
     
     def update_history(self, sender, recipient, interaction_type, content):
         self.interaction_manager.add_interaction(sender, recipient, interaction_type, content)
@@ -49,14 +59,29 @@ class AgentOrchestrator:
         out = self.curr_model.tools.execute(recipient, content)
 
         self.update_history(recipient, sender, TOOL_RESPONSE, out)
+
+        return False
+
+    def handle_agent_call(self, sender, recipient, content):
+        self.curr_model = self.models[recipient]
+
+        return False
     
     def handle_final_response(self, sender, recipient, content):
-        self.update_history(sender, recipient, FINAL_RESPONSE, content["message"])
+        # self.update_history(sender, recipient, FINAL_RESPONSE, content["message"])
+        if recipient == "user": return True
+        
+        self.curr_model = self.models[recipient]
+        return False
     
     def handle_enquiry(self, sender, recipient, content):
-        self.update_history(sender, recipient, ENQUIRY, content["message"])
+        # self.update_history(sender, recipient, ENQUIRY, content["message"])
+        if recipient == "user": return True
+
+        self.curr_model = self.models[recipient]
+        return False
     
-    def parse_response(self, response):
+    def handle_response(self, response):
         try:
             print(response)
 
@@ -70,28 +95,25 @@ class AgentOrchestrator:
             self.update_history(sender, recipient, interaction_type, content)
             
             if interaction_type == TOOL_CALL: 
-                self.handle_tool_call(sender, recipient, content)
+                return self.handle_tool_call(sender, recipient, content)
+            elif interaction_type == AGENT_CALL:
+                return self.handle_agent_call(sender, recipient, content)
             elif interaction_type == ENQUIRY: 
-                self.handle_enquiry(sender, recipient, content)
+                return self.handle_enquiry(sender, recipient, content)
             elif interaction_type == FINAL_RESPONSE:
-                self.handle_final_response(sender, recipient, content)
-                return True
-            
-            return False
+                return self.handle_final_response(sender, recipient, content)
 
         except Exception as e:
             return f"[ERROR]: {e}"
     
     def run(self, usr_req, debug=False):
-        self.update_history("user", self.ra.role, USR_REQ, usr_req)
-        self.curr_model = self.ra
-
+        self.update_history("user", self.curr_model.role, USR_REQ, usr_req)
+        
         while True:
             context = self.interaction_manager.get_model_context(self.curr_model.role)
 
             response = self.curr_model.communicate(context)
 
-            action = self.parse_response(response)
+            action = self.handle_response(response)
 
-            # break
             if action: break

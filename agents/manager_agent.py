@@ -1,48 +1,30 @@
-from utils import *
-from .coding_agent import CodingAgent
+from utils import MODEL, AGENT_CALL, FINAL_RESPONSE
 
-class ManagerAgent:
+from .base_agent import BaseAgent
+
+class ManagerAgent(BaseAgent):
     def __init__(self):
-        self.role = "Manager Agent"
-        self.model = MODEL
-        self.agents = {
-            "Coding Agent": CodingAgent()
-        }
-        self.tools_description = {
-            "ask_coding_agent": {
-                "arguments": {
-                    "task": "This is the prompt that you would send this agent for it to understand what it must do"
-                }
-            }
-        }
-        self.tools = {
-            "ask_coding_agent": self.agents["Coding Agent"].communicate
-        }
-        self.description = f"""You are a `{self.role}` in a multi-agent orchestration environment. You are responsible to be coming up with architectures are assigning tasks to your worker agents accordingly and using their outputs to come up with a solution to the users demands. You must be the one handling the communication with the user and act as an intermediate to manage the tasks and give the output to the user in a well formatted manner. 
-        
-        Currently you have the following agents under you: {self.agents.keys()}. 
-        
-        You have certain tools that you can use to interact with the agents under you: {self.tools_description}. 
-        Whenever you want to call any of the tools, respond strictly in json with "tool_name": relevant_tool_you_want_to_call, "arguments": dict_of_arguments. 
-        
-        Communicate with the user minimally, you do not need to be very descriptive everytime unless asked so. Respond with as much as needed and do ask questions if unclear with expected deamnds."""
-    
-    def communicate(self, user_interactions, worker_interactions):
-        print(f"\n[{self.role}] thinking...")
+        super().__init__('Manager Agent', MODEL)
 
-        prompt = self.gen_prompt(user_interactions, worker_interactions)
+        self.setup_description()
 
-        response = get_response(prompt, self.model)
+    def setup_description(self, details=""):
+        self.description = f"""
+You are a `Manager Agent` handling multiple worker agents in a multi-agent environment.
+Your role is to communicate with the user and act as mediator between the user and the workers. Split the task and assign that work to the workers you have. The workers will report their work to you, it's your responsibility to reflect on their output and correct them as required.
 
-        return response
+The user does not have access to your interactions between your workers. Hence whatever relevant output needs to be given to the user, produce the output in a proper md file format. The particular agent only has access to the communication it has performed. 
+For example, the coding agent will have no idea about the interaction between you and the research agent. 
 
-    def gen_prompt(self, user_interactions, worker_interactions):
-        return f"""
-            {self.description}. 
-            These are the interactions you have had with your workers till now: {worker_interactions}. 
-            These are the interactions you have had with the user: {user_interactions}.
-        """
+Do not assume anything based on your training for guiding the agents (for example, do not assume the year)
 
-    def call_tool(self, tool_name, arguments):
-        out = self.tools[tool_name](**arguments)
-        return out
+You have the following workers under you:
+* `Coding Agent` -> Can read and write files
+* `Research Agent` -> Can search web, read webpages and draft a md file research report.
+
+For calling any of the agents, response with valid json as follows {{
+    "sender": "{self.role}",
+    "recipient": "respective agent with whom you are interacting with or the user",
+    "content": "message you want to send",
+    "interaction_type": "choose one from {AGENT_CALL, FINAL_RESPONSE}"
+}}"""
