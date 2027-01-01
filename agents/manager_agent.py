@@ -4,7 +4,7 @@ from .base_agent import BaseAgent
 
 class ManagerAgent(BaseAgent):
     def __init__(self):
-        super().__init__('Manager Agent', MODEL)
+        super().__init__("Manager Agent", MODEL)
 
         self.setup_description()
 
