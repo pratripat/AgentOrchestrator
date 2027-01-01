@@ -4,7 +4,9 @@ class ToolSet:
             "read_file": self.read_file,
             "write_file": self.write_file,
             "search_web": self.search_web,
-            "read_webpage": self.read_webpage
+            "read_webpage": self.read_webpage,
+            "run_python": self.run_python,
+            "run_pytest": self.run_pytest
         }
         self.funcs_description = {
             "read_file": {
@@ -35,32 +37,45 @@ class ToolSet:
                 },
                 "output": "Structured webpage content and metdata"
             },
-            "enquire": {
+            "run_python": {
+                "description": "Execute a Python file in the sandbox.",
                 "params": {
-                    "message": "Question you want to ask or clarify"
+                    "file": "Relative path of the Python file inside the workspace."
                 },
-                "output": ""
+                "output": {
+                    "success": "Whether execution completed successfully.",
+                    "exit_code": "Process exit code.",
+                    "stdout": "Standard output.",
+                    "stderr": "Standard error.",
+                    "timed_out": "Whether execution exceeded its time limit.",
+                    "error": "Execution infrastructure error, if any."
+                }
             },
-            "final_response": {
+            "run_pytest": {
+                "description": "Run pytest against a test file inside the sandbox.",
                 "params": {
-                    "message": "The final result to be sent"
+                    "file": "Relative path of the pytest file inside the workspace."
                 },
-                "output": ""
-            },
-            "placeholder": {
-                "params": "",
-                "output": ""
+                "output": {
+                    "success": "Whether all tests passed.",
+                    "exit_code": "Pytest process exit code.",
+                    "stdout": "Test output.",
+                    "stderr": "Test errors.",
+                    "timed_out": "Whether execution exceeded its time limit.",
+                    "error": "Execution infrastructure error, if any."
+                }
             }
         }
     
     def get_func(self, func_name):
-        func = self.funcs.get(func_name, self.placeholder_func)
-        func_desc = self.funcs_description.get(func_name, self.funcs_description["placeholder"])
-        
-        return (func, func_desc)
-
-    def placeholder_func(self, **_):
-        print("Placeholder func!")
+        try:
+            func = self.funcs[func_name]
+            func_desc = self.funcs_description[func_name]
+            
+            return (func, func_desc)
+        except KeyError as e:
+            print(f"Tried to register tool {func_name}")
+            raise KeyError(e)
     
     # Can read the content of a file from the output folder 
     def read_file(self, filename):
@@ -182,3 +197,39 @@ class ToolSet:
 
         except Exception as e:
             return f"ERROR: Extraction failed: {e}. URL = {url}"
+
+    def run_python(self, file):
+        from execution.sandbox_runner import SandboxRunner
+        from execution.execution_request import ExecutionRequest    
+
+        runner = SandboxRunner()
+
+        request = ExecutionRequest(
+            command_name="run_python",
+            file=file
+        )
+
+        result = runner.run(
+            request=request,
+            source_path="output/workspace"
+        )
+
+        return result
+
+    def run_pytest(self, file):
+        from execution.sandbox_runner import SandboxRunner
+        from execution.execution_request import ExecutionRequest    
+
+        runner = SandboxRunner()
+
+        request = ExecutionRequest(
+            command_name="run_pytest",
+            file=file
+        )
+
+        result = runner.run(
+            request=request,
+            source_path="output/workspace"
+        )
+
+        return result

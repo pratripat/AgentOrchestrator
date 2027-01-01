@@ -2,6 +2,7 @@ import json
 from agents.coding_agent import CodingAgent
 from agents.research_agent import ResearchAgent
 from agents.manager_agent import ManagerAgent
+from agents.testing_agent import TestingAgent
 
 from .interaction_manager import InteractionManager
 
@@ -12,11 +13,13 @@ class AgentOrchestrator:
         self.ca = CodingAgent()
         self.ra = ResearchAgent()
         self.ma = ManagerAgent()
+        self.ta = TestingAgent()
 
         self.models = {
             "Manager Agent": self.ma,
             "Research Agent": self.ra,
-            "Coding Agent": self.ca
+            "Coding Agent": self.ca,
+            "Testing Agent": self.ta
         }
         
         self.interaction_manager = InteractionManager()
@@ -27,8 +30,8 @@ class AgentOrchestrator:
         self.interaction_manager.add_interaction(sender, recipient, interaction_type, content)
         
         print("="*100)
-        print(f"[`{sender}` -> `{recipient}`]: \n{content}")
-        print("="*100)
+        # print(f"[`{sender}` -> `{recipient}`]: \n{content}")
+        # print("="*100)
 
     def save_toolcall(self, usr_req, tool_name, role, params):
         # Refreshing the toolcall.json
@@ -68,14 +71,18 @@ class AgentOrchestrator:
         return False
     
     def handle_final_response(self, sender, recipient, content):
-        # self.update_history(sender, recipient, FINAL_RESPONSE, content["message"])
+        print("="*100)
+        print(f"[{sender} -> {recipient}]: {content}")
+        
         if recipient == "user": return True
         
         self.curr_model = self.models[recipient]
         return False
     
-    def handle_enquiry(self, sender, recipient, content):
-        # self.update_history(sender, recipient, ENQUIRY, content["message"])
+    def handle_enquiry(self, sender, recipient, content):        
+        print("="*100)
+        print(f"[{sender} -> {recipient}]: {content}")
+
         if recipient == "user": return True
 
         self.curr_model = self.models[recipient]

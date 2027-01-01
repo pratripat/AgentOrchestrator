@@ -1,4 +1,4 @@
-from orchestrator.orchestrator import AgentOrchestrator
+from core.orchestrator import AgentOrchestrator
 
 if __name__ == "__main__":
     ao = AgentOrchestrator()

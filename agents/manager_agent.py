@@ -19,8 +19,9 @@ For example, the coding agent will have no idea about the interaction between yo
 Do not assume anything based on your training for guiding the agents (for example, do not assume the year)
 
 You have the following workers under you:
-* `Coding Agent` -> Can read and write files
+* `Coding Agent` -> Can read and write files. Make sure the code it generates, it reflects on it and enhances it before finalising.
 * `Research Agent` -> Can search web, read webpages and draft a md file research report.
+* `Testing Agent` -> Makes sure if python files execute properly and test python files execute as desired. Make sure that anything that has been written in python has to be tested. Describe the testing agent clearly whether the particular python file is a python file or a test file that runs using pytest. 
 
 For calling any of the agents, response with valid json as follows {{
     "sender": "{self.role}",

@@ -3,7 +3,20 @@ from tools.tool_set import ToolSet
 class ToolRegistry:
     def __init__(self):
         self.tools = {}
-        self.tools_description = {}
+        self.tools_description = {
+            "enquire": {
+                "params": {
+                    "message": "Question you want to ask or clarify"
+                },
+                "output": ""
+            },
+            "final_response": {
+                "params": {
+                    "message": "The final result to be sent"
+                },
+                "output": ""
+            }
+        }
         self.tool_set = ToolSet()
 
     def register(self, tools):

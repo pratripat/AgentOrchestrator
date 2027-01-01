@@ -1,4 +1,4 @@
-from utils import *
+from utils import AGENT_INTERACTION_TYPES, MODEL
 from datetime import datetime, timezone
 from .base_agent import BaseAgent
 
@@ -38,7 +38,7 @@ For communicating or using any tools, respond with valid json with {{
     "sender": "{self.role}",
     "recipient": (tool name or the manager agent)
     "content": (params of the tool),
-    "interaction_type": Choose one from {INTERACTION_TYPES},
+    "interaction_type": Choose one from {AGENT_INTERACTION_TYPES},
 }}
         """
 

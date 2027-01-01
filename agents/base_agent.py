@@ -6,11 +6,6 @@ class BaseAgent:
         self.role = role
         self.model = model
         self.tools = ToolRegistry()
-        
-        self.setup_base_tools()
-
-    def setup_base_tools(self):
-        self.tools.register(["enquire", "final_response"])
 
     def communicate(self, interactions):
         print(f"[{self.role}] thinking...")

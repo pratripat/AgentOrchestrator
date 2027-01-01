@@ -1,5 +1,4 @@
 import os
-import random
 
 from dotenv import load_dotenv
 from google import genai
@@ -24,7 +23,7 @@ client = genai.Client()
 # MODEL = "gemini-3.1-flash-lite"
 MODEL = "gemini-3.5-flash-lite"
 # MODEL = "gemini-4-hydrogen"
-OUTPUT_FOLDER = "output"
+OUTPUT_FOLDER = "output/workspace"
 
 # interaction types
 USR_REQ = "usr_req"
@@ -33,7 +32,7 @@ FINAL_RESPONSE = "final_response"
 AGENT_CALL = "agent_call"
 TOOL_CALL = "tool_call"
 TOOL_RESPONSE = "tool_response"
-INTERACTION_TYPES = {ENQUIRY, FINAL_RESPONSE, TOOL_CALL}
+AGENT_INTERACTION_TYPES = {ENQUIRY, FINAL_RESPONSE, TOOL_CALL, AGENT_CALL}
 
 
 def is_retryable_error(exception):
